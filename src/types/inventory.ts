@@ -1,10 +1,26 @@
 export type MovementType = "IN" | "OUT";
 
+export type InventoryStatusFilter =
+  | "all"
+  | "in_stock"
+  | "low_stock"
+  | "out_of_stock";
+
+export type InventorySortOption = "name_asc" | "stock_asc" | "updated_desc";
+
+export interface InventoryFilters {
+  search: string;
+  status: InventoryStatusFilter;
+  sort: InventorySortOption;
+  page: number;
+}
+
 export interface InventoryRecord {
   id: string;
   variant_id: string;
   quantity: number;
   low_stock_threshold: number;
+  updated_at?: string | null;
 }
 
 export interface InventoryItem {
@@ -17,6 +33,7 @@ export interface InventoryItem {
   cost_price: number;
   selling_price: number;
   is_active: boolean;
+  updated_at?: string | null;
   products: {
     id: string;
     name: string;

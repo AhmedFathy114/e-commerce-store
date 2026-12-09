@@ -32,6 +32,7 @@ function AppSidebar() {
   const { data: inventoryItems = [] } = useInventory();
 
   const lowStockCount = inventoryItems.filter((item) => {
+    if (!item.is_active || item.products?.is_active === false) return false;
     const inv = Array.isArray(item.inventory)
       ? item.inventory[0]
       : item.inventory;

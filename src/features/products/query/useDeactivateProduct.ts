@@ -10,6 +10,8 @@ export function useDeactivateProduct() {
     onSuccess: () => {
       toast.success("Product marked as inactive");
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["inventory"] });
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
     },
     onError: (error) => {
       toast.error(

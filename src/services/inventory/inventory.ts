@@ -19,6 +19,7 @@ export async function getInventory(): Promise<InventoryItem[]> {
       cost_price,
       selling_price,
       is_active,
+      updated_at,
       products (
         id,
         name,
@@ -30,7 +31,8 @@ export async function getInventory(): Promise<InventoryItem[]> {
         id,
         variant_id,
         quantity,
-        low_stock_threshold
+        low_stock_threshold,
+        updated_at
       )
     `,
     )

@@ -23,6 +23,10 @@ function AdjustStockForm({ onSuccess }: AdjustStockFormProps) {
   const { data: items = [] } = useInventory();
   const { mutateAsync: createMovement, isPending } = useCreateStockMovement();
 
+  const activeItems = items.filter(
+    (item) => item.is_active && item.products?.is_active !== false,
+  );
+
   const [variantId, setVariantId] = useState("");
   const [movementType, setMovementType] = useState<MovementType>("IN");
   const [quantity, setQuantity] = useState("");
@@ -30,8 +34,8 @@ function AdjustStockForm({ onSuccess }: AdjustStockFormProps) {
   const [notes, setNotes] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const activeVariantId = variantId || items[0]?.id || "";
-  const selectedItem = items.find((item) => item.id === activeVariantId);
+  const activeVariantId = variantId || activeItems[0]?.id || "";
+  const selectedItem = activeItems.find((item) => item.id === activeVariantId);
   const selectedInv = selectedItem
     ? Array.isArray(selectedItem.inventory)
       ? selectedItem.inventory[0]
@@ -93,7 +97,7 @@ function AdjustStockForm({ onSuccess }: AdjustStockFormProps) {
           <SelectTrigger id="adjust-variant" className="h-10 w-full">
             <SelectValue>
               {(val: string | null) => {
-                const found = items.find((item) => item.id === val);
+                const found = activeItems.find((item) => item.id === val);
                 if (!found) return "Select variant";
                 const inv = Array.isArray(found.inventory)
                   ? found.inventory[0]
@@ -103,7 +107,7 @@ function AdjustStockForm({ onSuccess }: AdjustStockFormProps) {
             </SelectValue>
           </SelectTrigger>
           <SelectContent className="max-h-64">
-            {items.map((item) => {
+            {activeItems.map((item) => {
               const inv = Array.isArray(item.inventory)
                 ? item.inventory[0]
                 : item.inventory;

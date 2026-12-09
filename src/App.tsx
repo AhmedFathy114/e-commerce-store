@@ -1,7 +1,7 @@
-import { Navigate, Route, Routes } from "react-router";
+import { lazy, Suspense, useEffect } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import { Toaster } from "react-hot-toast";
 import "./App.css";
-import { lazy, Suspense } from "react";
 
 const AppLayout = lazy(() => import("./components/AppLayout"));
 const Dashboard = lazy(() => import("./pages/dashboardPage"));
@@ -18,7 +18,28 @@ const Login = lazy(() => import("./pages/loginPage"));
 const NotFound = lazy(() => import("./pages/notFoundPage"));
 
 
+const ROUTE_TITLES: Record<string, string> = {
+  "/dashboard": "Overview",
+  "/products": "Products",
+  "/categories": "Categories",
+  "/inventory": "Inventory",
+  "/sales-orders": "Sales Orders",
+  "/purchases": "Purchases",
+  "/suppliers": "Suppliers",
+  "/customers": "Customers",
+  "/reports": "Reports",
+  "/settings": "Settings",
+  "/login": "Login",
+};
+
 function App() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const pageTitle = ROUTE_TITLES[pathname] ?? "Not Found";
+    document.title = `${pageTitle} | Vendra`;
+  }, [pathname]);
+
   return (
     <>
       <Toaster

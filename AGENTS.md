@@ -1,264 +1,153 @@
-# AGENTS.md — Stockly
+# AGENTS.md — Vendra
 
 ## 1. Project Context
 
-Stockly is an internal inventory and business management dashboard for a **single retail store**. The initial demo business is an Egyptian clothing store named Ahmed Store.
+Vendra is an internal **desktop-only** inventory and business management dashboard for a **single retail store**. The demo business is an Egyptian clothing store named **Ahmed Store** (currency: `EGP`).
 
-Stockly is **not an ecommerce storefront and not a multi-tenant SaaS** in the current scope. A website may send sales orders in a later phase, but the current work is the internal dashboard and its backend.
+Vendra is **not an ecommerce storefront and not a multi-tenant SaaS** in the current scope.
 
 The project manages:
 - Products, categories, and product variants.
 - Inventory and stock movements.
-- Suppliers and purchase orders.
-- Customers and sales orders.
-- Reports and store settings (planned; not part of the current core implementation).
+- Sales orders and customers.
+- Purchases and suppliers.
+- Dashboard overview, reports, and settings (planned/in progress).
 
-Read `design.md` for UI/UX requirements and `plan.md` for any additional project scope or delivery decisions. If those files conflict with this document or the current database implementation, inspect the actual project and ask before changing established business rules.
+Read `design.md` for UI/UX rules and `plan.md` for architecture, schema, and delivery progress. Always keep `AGENTS.md`, `plan.md`, and `design.md` updated whenever a feature, schema change, or convention is added or modified.
 
 ## 2. Working Rules
 
-- Inspect the existing codebase and Supabase schema before editing.
+- Inspect the existing codebase and live Supabase schema before editing.
 - Preserve established project conventions unless there is a clear reason to change them.
-- Implement only the requested scope.
-- Do not silently add features, dependencies, integrations, or architectural layers.
+- Implement only the requested scope; do not silently add features, dependencies, or extra layers.
 - Ask before making changes that affect database structure, authentication, permissions, deployment, or core business rules.
-- Do not claim a feature is complete unless it works and has been verified.
-- Prefer small, reviewable changes over large rewrites.
-- Keep the implementation understandable for a developer learning the codebase.
-- Do not assume a function, trigger, policy, or database change exists just because it is described in a plan or previous notes. Verify it in the actual Supabase project or SQL files.
+- Do not claim a feature is complete unless it works and has been verified (`npm run build` + `npx eslint`).
+- Keep changes small, clean, and easy to read.
+- Do not assume a function, trigger, policy, or column exists—verify it in the live Supabase database.
+- Always update `AGENTS.md`, `plan.md`, and `design.md` when adding new features or changing established behavior.
 
 ## 3. Code Quality
 
-- Use TypeScript and strict types where the project is configured for it.
-- Avoid `any`; use a safe type or explain why an exception is necessary.
-- Keep components focused and reusable.
-- Separate UI, data access, validation, and business logic.
-- Keep feature-specific code inside its feature where practical.
-- Avoid duplicated business rules.
-- Use clear, consistent naming.
-- Handle loading, empty, success, and error states.
-- Do not leave dead buttons, fake links, or unfinished interactions without clearly marking them.
+- Use TypeScript and strict types. Avoid `any`.
+- Write basic, direct, hand-written code. Avoid over-engineering, wrapper boilerplate, or data-normalization layers.
+- Do not add code comments.
+- Keep components focused and around ~200 lines or less where practical; split large forms/tables into subfolders (`form/`, `table/`).
+- Handle loading (skeletons), empty, success, offline, and error states.
+- Do not leave dead buttons, fake links, or unfinished interactions.
 - Remove unused imports and debug output before finishing.
-- Keep comments minimal. Add a short comment only when the reason or behavior is not obvious.
 
 ## 4. Frontend Rules
 
-- Use the existing frontend stack and conventions.
-- Use React components and the router already configured in the project.
-- Use **TanStack Query (React Query)** for remote/server state.
-- Keep transient UI state local.
-- Organize data access into feature services and React Query hooks (for example, `features/<feature>/services` and `features/<feature>/hooks`) when consistent with the existing codebase.
-- Use the existing Supabase client for database, auth, and storage access.
-- Use React Hook Form and Zod only if already adopted or explicitly requested.
-- Reuse the project's design-system components.
-- Keep layouts responsive and keyboard accessible.
-- Do not put database credentials or privileged keys in browser code.
-- Never expose the Supabase service-role key in frontend code.
-- Do not duplicate server data in unrelated page-level constants.
-- Prefer calling database RPC functions for operations whose business logic is implemented in PostgreSQL; do not reimplement that logic in React.
+- **Stack**: React, Vite, TypeScript, React Router, Tailwind CSS, shadcn/ui (Base UI `base-nova` style), Lucide icons, TanStack Query v5, `react-hot-toast`, Supabase JS client.
+- **Desktop-only dashboard**: do not add mobile/responsive drawer work unless requested.
+- **shadcn Base UI note**: triggers and close buttons use `render={<... />}` (not Radix `asChild`), and `SelectValue` uses a render function `{(val: string | null) => ...}`.
+- **Folder conventions**:
+  - Feature types: `src/types/<feature>.ts`.
+  - Feature services: `src/services/<feature>/<feature>.ts` with direct `supabase.from(...)` / `supabase.rpc(...)` calls.
+  - React Query hooks: `src/features/<feature>/query/use*.ts` — **one hook per file**, with `react-hot-toast` feedback and proper cross-feature cache invalidation.
+  - Split UI groups: `src/features/<feature>/form/` and `src/features/<feature>/table/`.
+  - Shared UI: `src/components/shared/` (`Modal.tsx` compound component, `Pagination.tsx`).
+  - Shared hooks: `src/hooks/` (`useDebounce.ts`, `useOnlineStatus.ts`).
+  - Thin pages: `src/pages/*Page.tsx` (URL search params for filters/sort/page).
+- **Offline & query config** (`src/providers/queryProvider.tsx`): `networkMode: "always"`, `retry: 1`, `refetchOnReconnect: true`, paired with the offline banner in `AppLayout.tsx`.
+- **UI consistency**:
+  - All clickable elements use `cursor-pointer`.
+  - Tables use `table-fixed`, centered headers (`text-center`), zero horizontal scroll, and `Pagination` at the bottom.
+  - Form modals use `disablePointerDismissal`; scrollable modals keep Header/Footer fixed so they always open at the top.
+  - Inactive rows dim with `opacity-65` and hide the `Delete` action; inactive items are excluded from new forms and low-stock alerts.
+  - Table count badges show the full formatted number (`toLocaleString("en-EG")`); the Sidebar Inventory low-stock badge caps at `999+` and hides when `0`.
+- Never expose database credentials or the Supabase service-role key in browser code.
+- Call PostgreSQL RPC functions via `supabase.rpc(...)` instead of reimplementing database business logic in React.
 
 ## 5. Data and Backend Rules
 
-- PostgreSQL through Supabase is the current database.
-- Supabase Auth is used for internal dashboard authentication.
-- Supabase Storage is used for product images.
-- The current application is single-store: do not add `stores`, `store_members`, tenant scoping, or multi-tenant abstractions unless the project scope is explicitly changed.
-- Internal users are added by the owner/admin; public self-signup is not part of the current dashboard flow.
-- `profiles` represents internal authenticated system users.
-- `customers` and `suppliers` are business records; they are not Supabase Auth users by default.
-- Use foreign keys, constraints, and indexes for relational integrity.
-- Use precise decimal types for monetary values (`NUMERIC` in PostgreSQL).
-- Validate external input at trusted boundaries.
-- Never trust client-supplied prices, totals, or stock balances without database-side validation/calculation appropriate to the operation.
-- Never expose Supabase service-role credentials to the client.
-- Enforce access through Supabase RLS and database permissions, not only through the UI.
-- Current RLS policies have generally been created for authenticated dashboard users. Review and harden them before production; do not silently broaden permissions or weaken RLS to make a feature work.
+- PostgreSQL through Supabase is the database.
+- Supabase Auth is used for internal dashboard authentication (`/login`; no public self-signup).
+- Supabase Storage (`product-images` public bucket) is used for product images.
+- Single-store scope: do not add `stores`, `store_members`, or multi-tenant scoping.
+- `profiles` represents internal authenticated users; `customers` and `suppliers` are business records.
+- Use `NUMERIC(12,2)` for monetary values.
+- Never trust client-supplied totals or stock balances; use database generated columns, triggers, and RPCs.
+- Enforce access via Supabase RLS (`authenticated` role); never weaken RLS or grant `anon` access to business tables.
 
-## 6. Current Data Model
+## 6. Live Database Schema (12 Tables)
 
-The current core schema includes the following tables. Inspect the live schema for exact column names and constraints before writing migrations or queries.
-
-### Authentication and catalog
-- `profiles`: internal user profile linked to `auth.users`.
-- `categories`: product categories.
-- `products`: product-level information and category relationship.
-- `product_variants`: SKU, color, size, cost price, selling price, and product relationship.
+### Authentication & Catalog
+- `profiles`: `id` (FK `auth.users`), `full_name`, `avatar_url`, `phone`, `is_active`, `created_at`, `updated_at`.
+- `categories`: `id`, `name`, `slug` (UNIQUE), `description`, `is_active` (DEFAULT TRUE), `created_at`, `updated_at`.
+- `products`: `id`, `category_id` (FK `categories`, nullable), `name`, `sku` (UNIQUE), `slug`, `description`, `main_image_url`, `main_image_path`, `is_active`, `created_at`, `updated_at`.
+- `product_variants`: `id`, `product_id` (FK `products`), `sku` (UNIQUE), `color`, `color_hex`, `size`, `cost_price`, `selling_price`, `is_active`, `created_at`, `updated_at` (UNIQUE on `product_id + color + size`).
 
 ### Inventory
-- `inventory`: current quantity and low-stock threshold, with one inventory record per variant.
-- `stock_movements`: immutable-in-practice history of stock IN/OUT movements, linked to a product variant and optionally the profile that created the movement.
+- `inventory`: `id`, `variant_id` (FK `product_variants`, UNIQUE), `quantity` (>= 0), `low_stock_threshold` (DEFAULT 5), `created_at`, `updated_at`.
+- `stock_movements`: `id`, `variant_id` (FK `product_variants`), `movement_type` (`IN` | `OUT`), `quantity` (> 0), `reason` (NOT NULL), `notes`, `created_by` (FK `profiles`, DEFAULT `auth.uid()`), `created_at`.
 
 ### Purchasing
-- `suppliers`: supplier contact and business information.
-- `purchases`: purchase header, supplier, date, status, totals, discount, shipping cost, and notes.
-- `purchase_items`: purchase lines with variant, quantity, unit cost, and generated line total.
+- `suppliers`: `id`, `name`, `company_name`, `phone`, `email`, `address`, `notes`, `is_active`, `created_at`, `updated_at`.
+- `purchases`: `id`, `purchase_number` (UNIQUE), `supplier_id` (FK `suppliers`), `purchase_date`, `status` (`draft` | `received` | `cancelled`), `subtotal`, `discount`, `shipping_cost`, `total_amount`, `notes`, `created_by`, `created_at`, `updated_at`.
+- `purchase_items`: `id`, `purchase_id` (FK `purchases`), `variant_id` (FK `product_variants`), `quantity` (> 0), `unit_cost`, `line_total` (generated), `created_at`.
 
 ### Sales
-- `customers`: customer contact and business information.
-- `sales_orders`: sales order header, optional customer, date, status, subtotal, discount, total, and notes.
-- `sales_order_items`: sales order lines with variant, quantity, unit price, and generated line total.
+- `customers`: `id`, `full_name`, `phone`, `email`, `address`, `notes`, `is_active`, `created_at`, `updated_at`.
+- `sales_orders`: `id`, `order_number` (UNIQUE), `customer_id` (FK `customers`, nullable), `order_date`, `status` (`pending` | `confirmed` | `cancelled`), `subtotal`, `discount`, `total_amount`, `notes`, `created_by`, `created_at`, `updated_at`.
+- `sales_order_items`: `id`, `sales_order_id` (FK `sales_orders`), `variant_id` (FK `product_variants`), `quantity` (> 0), `unit_price`, `line_total` (generated), `created_at`.
 
-Important relationships and rules:
-- A product can have multiple variants.
-- Inventory is tracked per `product_variant`, not directly on `products`.
-- `inventory.variant_id` is unique.
-- `purchase_items.line_total` and `sales_order_items.line_total` are database-generated from quantity multiplied by unit price.
-- Purchase item `unit_cost` and sales item `unit_price` are stored on the transaction line. Do not recalculate historical transaction lines from the product's current prices.
+Important rules:
+- Inventory is tracked per `product_variant`, not on `products`.
+- Setting a product to `Inactive` sets all its `product_variants.is_active = false` in DB; setting it back to `Active` sets all its variants back to `Active` (variants can then be toggled individually).
+- Historical `purchase_items.unit_cost` and `sales_order_items.unit_price` are stored on the transaction line; never recalculate them from current product prices.
 
-## 7. Critical Inventory and Transaction Rules
-
-These rules must not be broken:
+## 7. Critical Inventory & Transaction Rules
 
 - Never allow negative stock.
-- Stock changes must be recorded through `stock_movements`.
-- Do not update `inventory.quantity` directly from frontend code.
-- The `update_inventory_on_movement()` trigger updates inventory after a stock movement is inserted:
-  - `IN` increases stock (and can create the inventory row).
-  - `OUT` decreases stock only when enough stock exists.
-  - An insufficient-stock error aborts the transaction.
-- Movement insertion and inventory balance update must remain atomic.
-- Do not edit or delete historical stock movements to correct a mistake; use a compensating movement if an adjustment workflow is added.
-- Do not allow a sale to deduct stock more than once.
-- Do not allow a purchase receipt to add stock more than once.
-- Keep stock-changing operations concurrency-safe.
-- Do not invent a stock movement directly from a UI-only state change. Use the database workflow.
+- Never update `inventory.quantity` directly from frontend code—all stock changes go through `stock_movements`.
+- `update_inventory_on_movement()` atomically updates `inventory` on every `stock_movements` insert and aborts on insufficient stock.
+- Do not edit or delete historical `stock_movements`; add a compensating movement instead.
+- Do not allow a sale to deduct stock more than once or a purchase receipt to add stock more than once.
 
-### Sales order lifecycle
+### Sales Order Lifecycle (`pending` | `confirmed` | `cancelled`)
+- Creating a sales order and inserting `sales_order_items` does not deduct stock.
+- Call `supabase.rpc("calculate_sales_order_totals", { p_sales_order_id })` after inserting items.
+- Call `supabase.rpc("confirm_sales_order", { p_sales_order_id })` to confirm a pending order, create `OUT` movements, and deduct stock atomically.
+- Cancelling a `pending` order sets `status = 'cancelled'` without changing stock.
+- Do not build a "cancel confirmed order / restore stock" workflow unless explicitly requested.
 
-Sales orders use these statuses:
-- `pending`: waiting for an internal admin decision.
-- `confirmed`: accepted by the admin; stock has been deducted.
-- `cancelled`: rejected/cancelled; no stock is deducted.
+### Purchase Lifecycle (`draft` | `received` | `cancelled`)
+- Draft purchases do not change inventory; triggers calculate totals automatically.
+- Updating a `draft` purchase to `received` triggers `receive_purchase_stock()` to create `IN` movements and increase inventory.
+- Received or cancelled purchases and their items are locked by database triggers.
 
-Expected behavior:
-- Creating a sales order and its items does not deduct stock.
-- `calculate_sales_order_totals(p_sales_order_id UUID)` calculates `subtotal` and `total_amount` from the order items and the order discount. It returns `VOID`.
-- `confirm_sales_order(p_sales_order_id UUID)` accepts only a pending order, checks that it has items, inserts `OUT` rows into `stock_movements`, then changes the order status to `confirmed`.
-- The existing stock movement trigger performs the actual inventory deduction.
-- If any item cannot be fulfilled because stock is insufficient, the database transaction must fail and roll back the confirmation and all movements from that attempt.
-- Repeated confirmation must not deduct stock again; the function checks the order state and locks the order row.
-- Cancellation is intentionally simple in the current scope: changing a pending order to `cancelled` does not change stock. Do not build a dedicated cancellation workflow unless requested.
-- Do not add a “restore stock on cancelling a confirmed order” workflow. That is not part of the current agreed scope.
+## 8. Verified Database Functions & Triggers
 
-Frontend guidance:
-- Call `calculate_sales_order_totals` after creating the sales order and inserting all its items, unless the database workflow is later consolidated into a single create-order RPC.
-- Call `confirm_sales_order` through Supabase RPC when the admin accepts an order.
-- Do not implement stock deduction in the frontend.
-- The sales status default/check constraint should support `pending`, `confirmed`, and `cancelled`. Verify the live database before relying on this.
-
-### Purchase lifecycle
-
-Purchases use these statuses:
-- `draft`: purchase is still being prepared.
-- `received`: the purchase has been received and its quantities have been added to inventory.
-- `cancelled`: purchase is cancelled.
-
-Expected behavior:
-- Draft purchases do not change inventory.
-- Purchase item totals and purchase header totals are calculated by database logic already added to the project. Inspect the actual SQL/function names before calling any of these functions directly.
-- When a purchase transitions from `draft` to `received`, `receive_purchase_stock()` creates `IN` stock movements for its items.
-- The stock movement trigger then increases inventory.
-- A received or cancelled purchase is locked against later modification by the purchase protection logic.
-- Do not change the `draft` status to `pending`; the purchase workflow intentionally differs from the sales workflow.
-- Do not add a separate purchase receipt implementation in the frontend.
-
-## 8. Known Database Functions and Triggers
-
-The following names are established in the current project context. Verify their existence and exact signatures in Supabase before implementation; do not guess names for other purchase-total or guard functions.
-
-### Functions relevant to frontend RPC calls
-
-| Function | Arguments | Return | Intended use |
+### RPC Functions
+| Function | Arguments | Return | Use |
 |---|---|---|---|
-| `calculate_sales_order_totals` | `p_sales_order_id UUID` | `VOID` | Calculate a sales order's subtotal and total after its items are inserted. |
-| `confirm_sales_order` | `p_sales_order_id UUID` | `VOID` | Accept a pending sales order and create OUT stock movements, causing inventory deduction. |
+| `calculate_sales_order_totals` | `p_sales_order_id uuid` | `void` | Recalculate `subtotal` and `total_amount` after inserting sales order items. |
+| `confirm_sales_order` | `p_sales_order_id uuid` | `void` | Confirm a pending order, insert `OUT` movements, deduct stock. |
+| `recalculate_purchase_totals` | `p_purchase_id uuid` | `void` | Recalculate purchase totals (called automatically by purchase triggers). |
 
-`calculate_sales_order_totals` and `confirm_sales_order` are PostgreSQL functions intended to be called through `supabase.rpc(...)` where appropriate.
-
-The purchase total calculation is database-driven, but confirm exact function names and signatures from the live schema before calling them. Do not invent a function name based on a description.
-
-### Trigger functions (not normally called directly from frontend)
-
+### Trigger Functions
 | Function | Purpose |
 |---|---|
-| `handle_new_user()` | Creates a `profiles` row when a new Supabase Auth user is created. |
-| `set_updated_at()` | Sets `updated_at` before updates on supported tables. |
-| `update_inventory_on_movement()` | Applies an inserted stock movement to `inventory`. |
-| `receive_purchase_stock()` | Creates stock IN movements when a purchase is received. |
-| `prevent_locked_purchase_modification()` | Prevents changes to a purchase after it is received or cancelled. |
-
-There is also a purchase-item guard and purchase-total recalculation logic. Their exact function names and signatures must be checked in the database before referring to them in code or documentation.
+| `handle_new_user()` | Creates `profiles` row when an Auth user is created. |
+| `set_updated_at()` | Updates `updated_at` before row updates. |
+| `update_inventory_on_movement()` | Applies inserted `stock_movements` row to `inventory`. |
+| `handle_purchase_items_totals()` | Recalculates purchase totals when `purchase_items` change. |
+| `set_purchase_totals()` | Sets purchase header totals on insert/update. |
+| `receive_purchase_stock()` | Inserts `IN` movements when a purchase moves to `received`. |
+| `prevent_locked_purchase_modification()` | Blocks edits to `received`/`cancelled` purchases. |
+| `prevent_purchase_items_modification()` | Blocks edits to items of locked purchases. |
+| `prevent_purchase_status_reopen()` | Prevents reopening a `received`/`cancelled` purchase. |
 
 ## 9. Storage
 
-- Supabase Storage bucket: `product-images`.
-- The bucket is currently configured as public for product image display.
-- The database stores the product image URL and storage path (`main_image_url` and `main_image_path`).
-- Authenticated users have upload/update/delete policies in the current setup.
-- Validate file type and size in the UI and preserve the existing Storage policies.
-- Do not expose privileged keys in the browser.
+- Bucket: `product-images` (public read, authenticated upload/update/delete).
+- Products store `main_image_url` and `main_image_path`.
+- Validate file type (JPG, PNG, WebP) and size in the UI.
 
-## 10. UI and UX Rules
+## 10. Security, Git & Completion Report
 
-- Follow the visual system in `design.md`.
-- Keep navigation and page patterns consistent.
-- Use clear labels and actionable feedback.
-- Provide confirmation for destructive or stock-affecting actions.
-- Do not rely on color alone to communicate status.
-- Include responsive behavior for desktop, tablet, and mobile.
-- Ensure forms have labels, validation messages, and accessible focus states.
-- Use EGP consistently for the initial store scenario.
-- Keep the current scope focused on the internal dashboard. Reports and Settings are planned areas, but do not invent their requirements or database schema without an explicit task.
-
-## 11. Testing Requirements
-
-For every relevant change:
-- Test calculations and business rules.
-- Test database transaction behavior and trigger side effects.
-- Test error and edge cases, not only the happy path.
-- Verify stock is not duplicated or lost after repeated actions.
-- Verify RLS and authorization for protected data.
-- Run relevant tests and type checks.
-- Report any checks that could not be run.
-
-Critical scenarios:
-- Receiving a draft purchase once adds stock once.
-- A repeated or invalid receipt must not add stock again.
-- Confirming a pending sales order once deducts stock once.
-- Repeated confirmation must not deduct stock again.
-- Insufficient stock must block sales confirmation and roll back all movements from that confirmation.
-- Sales order cancellation while pending must not change stock.
-- Every stock adjustment must create a stock movement.
-- Updating ordinary product/customer/supplier/profile data must not accidentally change stock.
-- Refreshing the app must preserve persisted data.
-
-## 12. Security and Secrets
-
-- Keep secrets in environment variables.
-- Never commit `.env` files or credentials.
-- Maintain `.env.example` with placeholder values only.
-- Do not weaken RLS or authorization to make a feature work.
-- Never expose the Supabase service-role key in frontend code.
-- Validate uploaded file types and sizes.
-- Avoid returning sensitive implementation details in user-facing errors.
-- Do not change production data or deploy without explicit approval.
-
-## 13. Git and Change Management
-
-- Do not overwrite unrelated user changes.
-- Do not run destructive commands without approval.
-- Keep changes scoped to the task.
-- Do not create commits, push branches, or deploy unless requested.
-- Summarize files changed and important decisions after implementation.
-- List tests and checks performed, including failures.
-
-## 14. Completion Report
-
-At the end of each task, report:
-1. What changed.
-2. Important implementation details.
-3. Files created or modified.
-4. Tests and checks run.
-5. Known limitations or follow-up work.
-
-Do not mark incomplete work as complete.
+- Never commit `.env` or expose service-role keys.
+- Do not commit, push, or deploy unless requested.
+- Run `npm run build` (`tsc -b && vite build`) and targeted `npx eslint` on all touched files before finishing.
+- End each task with a concise report: what changed, files created/modified, checks run, and any notes or follow-up work.

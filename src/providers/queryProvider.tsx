@@ -6,6 +6,12 @@ const queryClient = new QueryClient({
     queries: {
       gcTime: 1 * 60 * 1000,
       staleTime: 1 * 60 * 1000,
+      networkMode: "always",
+      retry: 1,
+      refetchOnReconnect: true,
+    },
+    mutations: {
+      networkMode: "always",
     },
   },
 });

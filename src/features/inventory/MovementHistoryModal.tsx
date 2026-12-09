@@ -50,7 +50,7 @@ function MovementHistoryModal({
 
   return (
     <Modal open={open} onOpenChange={handleOpenChange}>
-      <Modal.Content className="max-h-[85vh] overflow-y-auto custom-scrollbar sm:max-w-3xl">
+      <Modal.Content className="flex max-h-[85vh] flex-col sm:max-w-4xl">
         <Modal.Header>
           <Modal.Title>Movement history</Modal.Title>
           <Modal.Description>
@@ -65,108 +65,125 @@ function MovementHistoryModal({
               : "Failed to load movement history."}
           </div>
         ) : (
-          <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-slate-50/70">
-                  <TableHead className="px-3 text-xs">Date</TableHead>
-                  <TableHead className="px-3 text-xs">Product / Variant</TableHead>
-                  <TableHead className="px-3 text-center text-xs">Type</TableHead>
-                  <TableHead className="px-3 text-center text-xs">Qty</TableHead>
-                  <TableHead className="px-3 text-xs">Reason</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isPending ? (
-                  Array.from({ length: 5 }).map((_, index) => (
-                    <TableRow key={index}>
-                      <TableCell className="px-3 py-3">
-                        <Skeleton className="h-4 w-24" />
-                      </TableCell>
-                      <TableCell className="px-3 py-3">
-                        <Skeleton className="h-4 w-44" />
-                      </TableCell>
-                      <TableCell className="px-3 py-3">
-                        <Skeleton className="mx-auto h-5 w-12 rounded-full" />
-                      </TableCell>
-                      <TableCell className="px-3 py-3">
-                        <Skeleton className="mx-auto h-4 w-10" />
-                      </TableCell>
-                      <TableCell className="px-3 py-3">
-                        <Skeleton className="h-4 w-28" />
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : paginatedMovements.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={5}
-                      className="px-4 py-10 text-center text-sm text-slate-500"
-                    >
-                      No stock movements recorded yet.
-                    </TableCell>
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200">
+            <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-slate-50/70">
+                    <TableHead className="px-3 text-xs">Date</TableHead>
+                    <TableHead className="px-3 text-xs">
+                      Product / Variant
+                    </TableHead>
+                    <TableHead className="px-3 text-center text-xs">
+                      Type
+                    </TableHead>
+                    <TableHead className="px-3 text-center text-xs">
+                      Qty
+                    </TableHead>
+                    <TableHead className="px-3 text-xs">Reason</TableHead>
+                    <TableHead className="px-3 text-xs">By</TableHead>
                   </TableRow>
-                ) : (
-                  paginatedMovements.map((movement) => {
-                    const isIn = movement.movement_type === "IN";
-                    const variant = movement.product_variants;
-                    const formattedDate = new Date(
-                      movement.created_at,
-                    ).toLocaleDateString("en-EG", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    });
-
-                    return (
-                      <TableRow key={movement.id}>
-                        <TableCell className="whitespace-nowrap px-3 py-3 text-xs text-slate-500">
-                          {formattedDate}
+                </TableHeader>
+                <TableBody>
+                  {isPending ? (
+                    Array.from({ length: 5 }).map((_, index) => (
+                      <TableRow key={index}>
+                        <TableCell className="px-3 py-3">
+                          <Skeleton className="h-4 w-24" />
                         </TableCell>
                         <TableCell className="px-3 py-3">
-                          <p className="font-medium text-slate-900">
-                            {variant?.products?.name ?? "Unknown product"}
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            {variant
-                              ? `${variant.sku} • ${variant.color} / ${variant.size}`
-                              : "—"}
-                          </p>
+                          <Skeleton className="h-4 w-44" />
                         </TableCell>
-                        <TableCell className="px-3 py-3 text-center">
-                          <Badge
-                            className={
-                              isIn
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-red-50 text-red-700"
-                            }
-                          >
-                            {movement.movement_type}
-                          </Badge>
+                        <TableCell className="px-3 py-3">
+                          <Skeleton className="mx-auto h-5 w-12 rounded-full" />
                         </TableCell>
-                        <TableCell
-                          className={`px-3 py-3 text-center font-semibold tabular-nums ${
-                            isIn ? "text-emerald-600" : "text-red-600"
-                          }`}
-                        >
-                          {isIn ? `+${movement.quantity}` : `-${movement.quantity}`}
+                        <TableCell className="px-3 py-3">
+                          <Skeleton className="mx-auto h-4 w-10" />
                         </TableCell>
-                        <TableCell className="px-3 py-3 text-sm text-slate-600">
-                          <p>{movement.reason}</p>
-                          {movement.notes && (
-                            <p className="text-xs text-slate-400">
-                              {movement.notes}
-                            </p>
-                          )}
+                        <TableCell className="px-3 py-3">
+                          <Skeleton className="h-4 w-28" />
+                        </TableCell>
+                        <TableCell className="px-3 py-3">
+                          <Skeleton className="h-4 w-20" />
                         </TableCell>
                       </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
-            </Table>
+                    ))
+                  ) : paginatedMovements.length === 0 ? (
+                    <TableRow>
+                      <TableCell
+                        colSpan={6}
+                        className="px-4 py-10 text-center text-sm text-slate-500"
+                      >
+                        No stock movements recorded yet.
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    paginatedMovements.map((movement) => {
+                      const isIn = movement.movement_type === "IN";
+                      const variant = movement.product_variants;
+                      const formattedDate = new Date(
+                        movement.created_at,
+                      ).toLocaleDateString("en-EG", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      });
 
-            <div className="border-t border-slate-100 px-4 py-3">
+                      return (
+                        <TableRow key={movement.id}>
+                          <TableCell className="whitespace-nowrap px-3 py-3 text-xs text-slate-500">
+                            {formattedDate}
+                          </TableCell>
+                          <TableCell className="px-3 py-3">
+                            <p className="font-medium text-slate-900">
+                              {variant?.products?.name ?? "Unknown product"}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              {variant
+                                ? `${variant.sku} • ${variant.color} / ${variant.size}`
+                                : "—"}
+                            </p>
+                          </TableCell>
+                          <TableCell className="px-3 py-3 text-center">
+                            <Badge
+                              className={
+                                isIn
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "bg-red-50 text-red-700"
+                              }
+                            >
+                              {movement.movement_type}
+                            </Badge>
+                          </TableCell>
+                          <TableCell
+                            className={`px-3 py-3 text-center font-semibold tabular-nums ${
+                              isIn ? "text-emerald-600" : "text-red-600"
+                            }`}
+                          >
+                            {isIn
+                              ? `+${movement.quantity}`
+                              : `-${movement.quantity}`}
+                          </TableCell>
+                          <TableCell className="px-3 py-3 text-sm text-slate-600">
+                            <p>{movement.reason}</p>
+                            {movement.notes && (
+                              <p className="text-xs text-slate-400">
+                                {movement.notes}
+                              </p>
+                            )}
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap px-3 py-3 text-xs font-medium text-slate-600">
+                            {movement.profiles?.full_name || "System"}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+
+            <div className="shrink-0 border-t border-slate-100 px-4 py-3">
               <Pagination
                 page={currentPage}
                 totalPages={totalPages}

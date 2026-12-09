@@ -47,6 +47,9 @@ function InventoryStats() {
     totalUnits += quantity;
     inventoryValue += quantity * Number(item.cost_price ?? 0);
 
+    const isItemActive = item.is_active && item.products?.is_active !== false;
+    if (!isItemActive) continue;
+
     if (quantity === 0) {
       outOfStockCount += 1;
     } else if (quantity <= threshold) {
