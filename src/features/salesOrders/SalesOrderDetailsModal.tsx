@@ -1,4 +1,6 @@
+import { useState } from "react";
 import Modal from "@/components/shared/Modal";
+import Pagination from "@/components/shared/Pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,16 +42,33 @@ const STATUS_STYLES: Record<
   },
 };
 
+const PAGE_SIZE = 8;
+
 function SalesOrderDetailsModal({
   order,
   onClose,
 }: SalesOrderDetailsModalProps) {
+  const [page, setPage] = useState(1);
   const { mutateAsync: confirmOrder, isPending: isConfirming } =
     useConfirmSalesOrder();
   const { mutateAsync: cancelOrder, isPending: isCancelling } =
     useCancelSalesOrder();
 
   const isBusy = isConfirming || isCancelling;
+  const orderItems = order?.sales_order_items ?? [];
+  const totalPages = Math.max(1, Math.ceil(orderItems.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedItems = orderItems.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  function handleOpenChange(open: boolean) {
+    if (!open) {
+      setPage(1);
+      onClose();
+    }
+  }
 
   async function handleConfirm() {
     if (!order) return;
@@ -81,8 +100,8 @@ function SalesOrderDetailsModal({
     : "";
 
   return (
-    <Modal open={Boolean(order)} onOpenChange={(open) => !open && onClose()}>
-      <Modal.Content className="flex max-h-[85vh] flex-col sm:max-w-2xl">
+    <Modal open={Boolean(order)} onOpenChange={handleOpenChange}>
+      <Modal.Content className="flex max-h-[90vh] flex-col sm:max-w-2xl">
         <Modal.Header>
           <Modal.Title>
             {order ? `Sales order #${order.order_number}` : "Sales order"}
@@ -109,53 +128,65 @@ function SalesOrderDetailsModal({
             </div>
 
             <div className="overflow-hidden rounded-xl border border-slate-200">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-slate-50/70">
-                    <TableHead className="px-3 text-xs">Product</TableHead>
-                    <TableHead className="px-3 text-center text-xs">
-                      Quantity
-                    </TableHead>
-                    <TableHead className="px-3 text-center text-xs">
-                      Unit price
-                    </TableHead>
-                    <TableHead className="px-3 text-right text-xs">
-                      Subtotal
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {order.sales_order_items.map((item) => {
-                    const variant = item.product_variants;
-                    const lineTotal =
-                      item.line_total ?? item.quantity * item.unit_price;
+              <div className="max-h-56 overflow-y-auto custom-scrollbar">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-slate-50/70">
+                      <TableHead className="px-3 text-xs">Product</TableHead>
+                      <TableHead className="px-3 text-center text-xs">
+                        Quantity
+                      </TableHead>
+                      <TableHead className="px-3 text-center text-xs">
+                        Unit price
+                      </TableHead>
+                      <TableHead className="px-3 text-right text-xs">
+                        Subtotal
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {paginatedItems.map((item) => {
+                      const variant = item.product_variants;
+                      const lineTotal =
+                        item.line_total ?? item.quantity * item.unit_price;
 
-                    return (
-                      <TableRow key={item.id}>
-                        <TableCell className="px-3 py-3">
-                          <p className="font-semibold text-slate-900">
-                            {variant?.products?.name ?? "Unknown product"}
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            {variant
-                              ? `${variant.color} / ${variant.size}`
-                              : "—"}
-                          </p>
-                        </TableCell>
-                        <TableCell className="px-3 py-3 text-center tabular-nums text-slate-700">
-                          {item.quantity}
-                        </TableCell>
-                        <TableCell className="px-3 py-3 text-center tabular-nums text-slate-700">
-                          {formatCurrency(item.unit_price)}
-                        </TableCell>
-                        <TableCell className="px-3 py-3 text-right font-medium tabular-nums text-slate-900">
-                          {formatCurrency(lineTotal)}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+                      return (
+                        <TableRow key={item.id}>
+                          <TableCell className="px-3 py-3">
+                            <p className="font-semibold text-slate-900">
+                              {variant?.products?.name ?? "Unknown product"}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              {variant
+                                ? `${variant.color} / ${variant.size}`
+                                : "—"}
+                            </p>
+                          </TableCell>
+                          <TableCell className="px-3 py-3 text-center tabular-nums text-slate-700">
+                            {item.quantity}
+                          </TableCell>
+                          <TableCell className="px-3 py-3 text-center tabular-nums text-slate-700">
+                            {formatCurrency(item.unit_price)}
+                          </TableCell>
+                          <TableCell className="px-3 py-3 text-right font-medium tabular-nums text-slate-900">
+                            {formatCurrency(lineTotal)}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+
+              {totalPages > 1 && (
+                <div className="border-t border-slate-100 px-4 py-3">
+                  <Pagination
+                    page={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={setPage}
+                  />
+                </div>
+              )}
             </div>
 
             <div className="space-y-2 rounded-xl bg-slate-50 p-4 text-sm">

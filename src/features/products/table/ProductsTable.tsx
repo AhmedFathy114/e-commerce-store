@@ -228,13 +228,15 @@ function ProductsTable({ filters, onUpdateFilters }: ProductsTableProps) {
           </Table>
         )}
 
-        <div className="border-t border-slate-100 px-6 py-4">
-          <Pagination
-            page={currentPage}
-            totalPages={totalPages}
-            onPageChange={(nextPage) => onUpdateFilters({ page: nextPage })}
-          />
-        </div>
+        {totalPages > 1 && (
+          <div className="border-t border-slate-100 px-6 py-4">
+            <Pagination
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={(nextPage) => onUpdateFilters({ page: nextPage })}
+            />
+          </div>
+        )}
       </div>
 
       <ProductDetailsModal

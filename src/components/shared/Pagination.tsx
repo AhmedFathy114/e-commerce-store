@@ -8,8 +8,9 @@ interface PaginationProps {
 }
 
 function Pagination({ page, totalPages, onPageChange }: PaginationProps) {
-  const safeTotalPages = Math.max(1, totalPages);
-  const currentPage = Math.min(Math.max(1, page), safeTotalPages);
+  if (totalPages <= 1) return null;
+
+  const currentPage = Math.min(Math.max(1, page), totalPages);
 
   return (
     <div className="flex items-center justify-end gap-3">
@@ -26,14 +27,14 @@ function Pagination({ page, totalPages, onPageChange }: PaginationProps) {
       </Button>
 
       <span className="min-w-14 text-center text-sm font-bold tabular-nums text-slate-900">
-        {currentPage} / {safeTotalPages}
+        {currentPage} / {totalPages}
       </span>
 
       <Button
         type="button"
         variant="outline"
         size="sm"
-        disabled={currentPage >= safeTotalPages}
+        disabled={currentPage >= totalPages}
         onClick={() => onPageChange(currentPage + 1)}
         className="h-9 cursor-pointer border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-45"
       >

@@ -53,7 +53,7 @@ Read `design.md` for UI/UX rules and `plan.md` for architecture, schema, and del
 - **UI consistency**:
   - All clickable elements use `cursor-pointer`.
   - Tables use `table-fixed`, centered headers (`text-center`), zero horizontal scroll, and `Pagination` at the bottom.
-  - Form modals use `disablePointerDismissal`; scrollable modals keep Header/Footer fixed so they always open at the top.
+  - Form modals use `disablePointerDismissal`; data/details modals keep Header/Footer fixed, show ~4 rows with inner scroll (`max-h-56`), and include `Pagination` (automatically hidden when `totalPages <= 1`).
   - Inactive rows dim with `opacity-65` and hide the `Delete` action; inactive items are excluded from new forms and low-stock alerts.
   - Table count badges show the full formatted number (`toLocaleString("en-EG")`); the Sidebar Inventory low-stock badge caps at `999+` and hides when `0`.
 - Never expose database credentials or the Supabase service-role key in browser code.

@@ -32,10 +32,10 @@ Vendra is an internal **desktop-only** business dashboard for a single Egyptian 
   - Loading state: dedicated `*TableSkeleton` component.
   - Empty & Error states: centered message inside the table card.
   - Inactive rows: dimmed (`opacity-65`) with `Delete` hidden in the 3-dots menu.
-  - Footer: shared `Pagination` (`Prev` / `page / totalPages` / `Next`).
+  - Footer: shared `Pagination` (`Prev` / `page / totalPages` / `Next`), hidden automatically when `totalPages <= 1`.
 - **Modals (`components/shared/Modal.tsx`)**:
   - Form modals use `disablePointerDismissal` so clicking outside does not discard input.
-  - Scrollable view/history modals keep Header and Footer fixed with scrolling inside the body so they always open at the top.
+  - Scrollable view/history/details modals keep Header and Footer fixed, display ~4 rows with inner table scroll (`max-h-56`), and include `Pagination` (hidden when `totalPages <= 1`).
 - **Feedback**: `react-hot-toast` notifications for all create, update, confirm, cancel, deactivate, and delete actions.
 
 ## 5. Status Badges
@@ -71,9 +71,14 @@ Status badges always combine a colored dot and clear text label:
 - **Create Order Modal**: Active Customer select, Date, dynamic Order items (active variants with live stock & auto-filled selling price), Discount, Notes, live Subtotal/Discount/Total summary.
 - **Details Modal**: Customer, Date, Status badge, items table, totals summary, Notes; `Confirm order` & `Cancel order` buttons when `pending`, plus `Print / Save PDF` and `Close`.
 
-### 6.5 Remaining Pages (Planned)
+### 6.5 Customers (Implemented)
+- **Header**: `+ Add customer` primary button.
+- **Table (`All customers`)**: Name, Phone, Email, Address, Status (`Active` / `Inactive`), Actions (3-dots menu: View, Edit, Delete/Mark as Inactive when linked to orders).
+- **Add/Edit Modal**: Name, Phone, Email, Address, Status, Notes.
+- **Details Modal**: Contact info, confirmed spending total, Notes, and customer sales order history table.
+
+### 6.6 Remaining Pages (Planned)
 - **Suppliers**: Supplier list (name, company, phone, email, status) + Add/Edit/Deactivate modals.
 - **Purchases**: Purchase list (`draft` / `received` / `cancelled`) + Create/Receive modals.
-- **Customers**: Customer list (full name, phone, email, address, status) + Add/Edit/Deactivate modals.
 - **Overview**: KPI cards, charts, recent orders, and low-stock alerts below `DashboardHeader`.
 - **Reports & Settings**: Deferred until core operational modules are complete.

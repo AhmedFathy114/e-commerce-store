@@ -183,13 +183,15 @@ function MovementHistoryModal({
               </Table>
             </div>
 
-            <div className="shrink-0 border-t border-slate-100 px-4 py-3">
-              <Pagination
-                page={currentPage}
-                totalPages={totalPages}
-                onPageChange={setPage}
-              />
-            </div>
+            {totalPages > 1 && (
+              <div className="shrink-0 border-t border-slate-100 px-4 py-3">
+                <Pagination
+                  page={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                />
+              </div>
+            )}
           </div>
         )}
 
