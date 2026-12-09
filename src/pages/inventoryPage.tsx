@@ -1,9 +1,12 @@
+import InventoryHeader from "@/features/inventory/InventoryHeader";
+import InventoryStats from "@/features/inventory/InventoryStats";
+
 function Inventory() {
   return (
-    <>
-      <h1 className="text-2xl font-bold mt-4">Inventory</h1>
-      <p>Welcome to Stockly</p>
-    </>
+    <section className="space-y-6 pb-8">
+      <InventoryHeader />
+      <InventoryStats />
+    </section>
   );
 }
 

@@ -1,7 +1,7 @@
 import { useSearchParams } from "react-router";
 import CategoriesFilters from "@/features/categories/CategoriesFilters";
 import CategoriesHeader from "@/features/categories/CategoriesHeader";
-import CategoriesTable from "@/features/categories/CategoriesTable";
+import CategoriesTable from "@/features/categories/table/CategoriesTable";
 import type { CategoryFilters, CategorySortOption } from "@/types/categories";
 
 function Categories() {

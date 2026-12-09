@@ -1,16 +1,6 @@
 import { useState } from "react";
-import { FolderTree, MoreVertical, Pencil, Trash2 } from "lucide-react";
 import Modal from "@/components/shared/Modal";
 import Pagination from "@/components/shared/Pagination";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -18,7 +8,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -27,6 +16,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import CategoriesTableRow from "@/features/categories/table/CategoriesTableRow";
+import CategoriesTableSkeleton from "@/features/categories/table/CategoriesTableSkeleton";
 import CategoryForm from "@/features/categories/CategoryForm";
 import DeleteCategoryModal from "@/features/categories/DeleteCategoryModal";
 import { useCategories } from "@/features/categories/query/useCategories";
@@ -101,7 +92,7 @@ function CategoriesTable({ filters, onUpdateFilters }: CategoriesTableProps) {
               </h2>
               <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-indigo-600">
                 <span className="size-1.5 rounded-full bg-indigo-600" />
-                {totalCount}
+                {totalCount.toLocaleString("en-EG")}
               </span>
             </div>
             <p className="mt-0.5 text-xs text-slate-500">
@@ -168,28 +159,7 @@ function CategoriesTable({ filters, onUpdateFilters }: CategoriesTableProps) {
 
             <TableBody>
               {isPending ? (
-                Array.from({ length: 4 }).map((_, index) => (
-                  <TableRow key={index} className="border-slate-100">
-                    <TableCell className="px-5 py-4">
-                      <Skeleton className="h-9 w-36" />
-                    </TableCell>
-                    <TableCell className="px-3 py-4">
-                      <Skeleton className="mx-auto h-5 w-16" />
-                    </TableCell>
-                    <TableCell className="px-3 py-4">
-                      <Skeleton className="mx-auto h-4 w-40" />
-                    </TableCell>
-                    <TableCell className="px-3 py-4">
-                      <Skeleton className="mx-auto h-6 w-20 rounded-full" />
-                    </TableCell>
-                    <TableCell className="px-3 py-4">
-                      <Skeleton className="mx-auto h-6 w-16 rounded-full" />
-                    </TableCell>
-                    <TableCell className="px-4 py-4">
-                      <Skeleton className="mx-auto size-7 rounded-md" />
-                    </TableCell>
-                  </TableRow>
-                ))
+                <CategoriesTableSkeleton />
               ) : paginatedCategories.length === 0 ? (
                 <TableRow>
                   <TableCell
@@ -200,107 +170,14 @@ function CategoriesTable({ filters, onUpdateFilters }: CategoriesTableProps) {
                   </TableCell>
                 </TableRow>
               ) : (
-                paginatedCategories.map((category) => {
-                  const productCount = category.products?.length ?? 0;
-
-                  return (
-                    <TableRow
-                      key={category.id}
-                      className={`border-slate-100 hover:bg-slate-50/60 ${
-                        category.is_active ? "" : "opacity-65"
-                      }`}
-                    >
-                      <TableCell className="px-5 py-3.5 text-left">
-                        <div className="flex items-center gap-3 overflow-hidden">
-                          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                            <FolderTree className="size-4" strokeWidth={1.85} />
-                          </div>
-                          <span className="truncate font-semibold text-slate-900">
-                            {category.name}
-                          </span>
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="truncate px-3 py-3.5 text-center">
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
-                          {category.slug}
-                        </span>
-                      </TableCell>
-
-                      <TableCell className="truncate px-3 py-3.5 text-center text-slate-600">
-                        {category.description || "—"}
-                      </TableCell>
-
-                      <TableCell className="px-3 py-3.5 text-center">
-                        <Badge className="bg-indigo-50 px-2.5 py-1 text-indigo-700">
-                          {productCount}{" "}
-                          {productCount === 1 ? "product" : "products"}
-                        </Badge>
-                      </TableCell>
-
-                      <TableCell className="px-3 py-3.5 text-center">
-                        <Badge
-                          className={
-                            category.is_active
-                              ? "bg-emerald-50 px-2.5 py-1 text-emerald-700"
-                              : "bg-slate-100 px-2.5 py-1 text-slate-600"
-                          }
-                        >
-                          <span
-                            className={`size-1.5 rounded-full ${
-                              category.is_active
-                                ? "bg-emerald-500"
-                                : "bg-slate-400"
-                            }`}
-                          />
-                          {category.is_active ? "Active" : "Inactive"}
-                        </Badge>
-                      </TableCell>
-
-                      <TableCell className="px-4 py-3.5 text-center">
-                        <div className="flex justify-center">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger
-                              render={
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon-sm"
-                                  aria-label={`Actions for ${category.name}`}
-                                  className="text-slate-500 hover:text-slate-900"
-                                />
-                              }
-                            >
-                              <MoreVertical className="size-4" />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-36">
-                              <DropdownMenuItem
-                                onClick={() => setEditingCategory(category)}
-                              >
-                                <Pencil className="size-4" />
-                                <span>Edit</span>
-                              </DropdownMenuItem>
-                              {category.is_active && (
-                                <>
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuItem
-                                    variant="destructive"
-                                    onClick={() =>
-                                      setDeletingCategory(category)
-                                    }
-                                  >
-                                    <Trash2 className="size-4" />
-                                    <span>Delete</span>
-                                  </DropdownMenuItem>
-                                </>
-                              )}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
+                paginatedCategories.map((category) => (
+                  <CategoriesTableRow
+                    key={category.id}
+                    category={category}
+                    onEdit={setEditingCategory}
+                    onDelete={setDeletingCategory}
+                  />
+                ))
               )}
             </TableBody>
           </Table>

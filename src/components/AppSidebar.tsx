@@ -12,13 +12,14 @@ import {
   Truck,
   Users,
 } from "lucide-react";
+import { useInventory } from "@/features/inventory/query/useInventory";
 import type { NavItem } from "@/types/navigation";
 
 const navItems: NavItem[] = [
   { label: "Overview", to: "/dashboard", icon: LayoutGrid },
   { label: "Products", to: "/products", icon: Box },
   { label: "Categories", to: "/categories", icon: FolderTree },
-  { label: "Inventory", to: "/inventory", icon: Boxes, badge: 1 },
+  { label: "Inventory", to: "/inventory", icon: Boxes },
   { label: "Sales Orders", to: "/sales-orders", icon: ShoppingBag },
   { label: "Purchases", to: "/purchases", icon: ShoppingCart },
   { label: "Suppliers", to: "/suppliers", icon: Truck },
@@ -28,6 +29,16 @@ const navItems: NavItem[] = [
 ];
 
 function AppSidebar() {
+  const { data: inventoryItems = [] } = useInventory();
+
+  const lowStockCount = inventoryItems.filter((item) => {
+    const inv = Array.isArray(item.inventory)
+      ? item.inventory[0]
+      : item.inventory;
+    const quantity = inv?.quantity ?? 0;
+    const threshold = inv?.low_stock_threshold ?? 5;
+    return quantity > 0 && quantity <= threshold;
+  }).length;
   return (
     <aside className="flex h-full w-full flex-col bg-white px-3 py-5">
       <Link to="/dashboard" className="mb-5 flex items-center gap-2.5 px-1">
@@ -57,6 +68,7 @@ function AppSidebar() {
       <nav className="flex flex-col gap-1">
         {navItems.map((item) => {
           const Icon = item.icon;
+          const badge = item.to === "/inventory" ? lowStockCount : item.badge;
 
           return (
             <NavLink
@@ -77,14 +89,14 @@ function AppSidebar() {
                     strokeWidth={isActive ? 2 : 1.75}
                   />
                   <span>{item.label}</span>
-                  {item.badge !== undefined && item.badge > 0 && (
+                  {badge !== undefined && badge > 0 && (
                     <span
                       className={`ml-auto inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-md px-1.5 text-xs font-semibold tabular-nums ${isActive
                         ? "bg-indigo-600 text-white"
                         : "bg-indigo-100/80 text-indigo-600"
                         }`}
                     >
-                      {item.badge}
+                      {badge > 999 ? "999+" : badge}
                     </span>
                   )}
                 </>

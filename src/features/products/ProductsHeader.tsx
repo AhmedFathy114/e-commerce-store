@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import Modal from "@/components/shared/Modal";
 import { Button } from "@/components/ui/button";
-import ProductForm from "@/features/products/ProductForm";
+import ProductForm from "@/features/products/form/ProductForm";
 
 function ProductsHeader() {
   const [open, setOpen] = useState(false);

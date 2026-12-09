@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useSearchParams } from "react-router";
 import ProductsFilters from "@/features/products/ProductsFilters";
 import ProductsHeader from "@/features/products/ProductsHeader";
-import ProductsTable from "@/features/products/ProductsTable";
+import ProductsTable from "@/features/products/table/ProductsTable";
 import type {
   ProductFilters,
   ProductSortOption,

@@ -49,6 +49,16 @@ export interface ProductFilters {
   page: number;
 }
 
+export interface VariantDraft {
+  id?: string;
+  color: string;
+  size: string;
+  sku: string;
+  costPrice: string;
+  sellingPrice: string;
+  isActive: boolean;
+}
+
 export interface VariantInput {
   id?: string;
   sku: string;
