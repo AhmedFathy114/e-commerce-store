@@ -92,36 +92,53 @@ Express API while retaining the existing PostgreSQL database.
 
 ``` text
 src/
-  app/
-    router/
-    providers/
-    layouts/
   components/
     ui/
     shared/
   features/
+    auth/
+      login/
+      query/
     dashboard/
     products/
+      form/
+      table/
+      query/
     categories/
+      table/
+      query/
     inventory/
+      query/
     sales/
     purchases/
     suppliers/
     customers/
     reports/
     settings/
+  hooks/
   lib/
-    supabase/
-    query-client/
-    utils/
+  pages/
+  providers/
   services/
+    auth/
+    products/
+    categories/
+    inventory/
   types/
+    auth.ts
+    products.ts
+    categories.ts
+    inventory.ts
 ```
 
-Feature folders may contain: - `components/` - `hooks/` - `services/` -
-`schemas/` - `types/`
-
-Avoid creating folders that contain only one unnecessary file.
+Conventions used across features:
+- Shared feature types live in `src/types/<feature>.ts`.
+- Data access functions live in `src/services/<feature>/<feature>.ts` with direct Supabase queries.
+- React Query hooks live in `src/features/<feature>/query/` with one hook per file (e.g., `useInventory.ts`, `useCreateStockMovement.ts`) and toast feedback via `react-hot-toast`.
+- Large split UI groups (such as a multi-part form or table) are grouped in subfolders inside the feature (e.g., `form/`, `table/`).
+- Shared UI primitives (`Modal`, `Pagination`) live in `src/components/shared/`, and shared hooks (`useDebounce`) live in `src/hooks/`.
+- Pages in `src/pages/*Page.tsx` stay thin and compose feature components.
+- Keep components simple, direct, desktop-first, and around ~200 lines or less where practical. Avoid creating folders that contain only one unnecessary file.
 
 ### Suggested Backend Structure
 
