@@ -21,6 +21,8 @@ function DeleteProductModal({ product, onClose }: DeleteProductModalProps) {
 
   if (!product) return null;
 
+  const hasHistory = product.product_variants.some((v) => v.inventory !== null);
+
   function handleClose() {
     reset();
     onClose();
@@ -58,9 +60,23 @@ function DeleteProductModal({ product, onClose }: DeleteProductModalProps) {
         <Modal.Header>
           <Modal.Title>Delete product</Modal.Title>
           <Modal.Description>
-            Are you sure you want to delete{" "}
-            <span className="font-semibold text-slate-900">{product.name}</span>
-            ?
+            {hasHistory ? (
+              <>
+                <span className="font-semibold text-slate-900">
+                  {product.name}
+                </span>{" "}
+                has stock history linked to it and cannot be deleted. You can
+                mark it as Inactive instead.
+              </>
+            ) : (
+              <>
+                Are you sure you want to delete{" "}
+                <span className="font-semibold text-slate-900">
+                  {product.name}
+                </span>
+                ?
+              </>
+            )}
           </Modal.Description>
         </Modal.Header>
 
@@ -74,7 +90,7 @@ function DeleteProductModal({ product, onClose }: DeleteProductModalProps) {
           <Modal.Close render={<Button type="button" variant="outline" />}>
             Cancel
           </Modal.Close>
-          {error && product.is_active ? (
+          {(hasHistory || error) && product.is_active ? (
             <Button
               type="button"
               disabled={isDeactivating}

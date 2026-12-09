@@ -204,7 +204,7 @@ function ProductsTable({ filters, onUpdateFilters }: ProductsTableProps) {
           <Table className="w-full table-fixed">
             <TableHeader>
               <TableRow className="border-slate-100 bg-slate-50/70 hover:bg-slate-50/70">
-                <TableHead className="w-[23%] px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <TableHead className="w-[23%] px-5 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   Product
                 </TableHead>
                 <TableHead className="w-[11%] px-2 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -283,7 +283,9 @@ function ProductsTable({ filters, onUpdateFilters }: ProductsTableProps) {
                   return (
                     <TableRow
                       key={product.id}
-                      className="border-slate-100 hover:bg-slate-50/60"
+                      className={`border-slate-100 hover:bg-slate-50/60 ${
+                        product.is_active ? "" : "opacity-65"
+                      }`}
                     >
                       <TableCell className="px-5 py-3.5 text-left">
                         <div className="flex items-center gap-3 overflow-hidden">

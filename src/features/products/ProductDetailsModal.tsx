@@ -76,45 +76,53 @@ function ProductDetailsModal({ product, onClose }: ProductDetailsModalProps) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {product.product_variants.map((variant) => (
-                  <TableRow key={variant.id}>
-                    <TableCell className="px-3 font-medium">
-                      {variant.sku}
-                    </TableCell>
-                    <TableCell className="px-3">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="size-3 shrink-0 rounded-full border border-slate-300"
-                          style={{
-                            backgroundColor: variant.color_hex ?? "#cbd5e1",
-                          }}
-                        />
-                        <span>{variant.color}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="px-3">{variant.size}</TableCell>
-                    <TableCell className="px-3 tabular-nums">
-                      {formatCurrency(variant.cost_price)}
-                    </TableCell>
-                    <TableCell className="px-3 font-medium tabular-nums">
-                      {formatCurrency(variant.selling_price)}
-                    </TableCell>
-                    <TableCell className="px-3 tabular-nums">
-                      {variant.inventory?.quantity ?? 0} units
-                    </TableCell>
-                    <TableCell className="px-3">
-                      <Badge
-                        className={
-                          variant.is_active
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-slate-100 text-slate-600"
-                        }
-                      >
-                        {variant.is_active ? "Active" : "Inactive"}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {product.product_variants.map((variant) => {
+                  const isVariantActive =
+                    product.is_active && variant.is_active;
+
+                  return (
+                    <TableRow
+                      key={variant.id}
+                      className={isVariantActive ? "" : "opacity-65"}
+                    >
+                      <TableCell className="px-3 font-medium">
+                        {variant.sku}
+                      </TableCell>
+                      <TableCell className="px-3">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="size-3 shrink-0 rounded-full border border-slate-300"
+                            style={{
+                              backgroundColor: variant.color_hex ?? "#cbd5e1",
+                            }}
+                          />
+                          <span>{variant.color}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="px-3">{variant.size}</TableCell>
+                      <TableCell className="px-3 tabular-nums">
+                        {formatCurrency(variant.cost_price)}
+                      </TableCell>
+                      <TableCell className="px-3 font-medium tabular-nums">
+                        {formatCurrency(variant.selling_price)}
+                      </TableCell>
+                      <TableCell className="px-3 tabular-nums">
+                        {variant.inventory?.quantity ?? 0} units
+                      </TableCell>
+                      <TableCell className="px-3">
+                        <Badge
+                          className={
+                            isVariantActive
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-slate-100 text-slate-600"
+                          }
+                        >
+                          {isVariantActive ? "Active" : "Inactive"}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>

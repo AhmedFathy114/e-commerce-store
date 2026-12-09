@@ -105,7 +105,7 @@ export async function createProduct(payload: CreateProductPayload) {
     size: variant.size.trim(),
     cost_price: variant.cost_price,
     selling_price: variant.selling_price,
-    is_active: variant.is_active,
+    is_active: payload.is_active && variant.is_active,
   }));
 
   const { error: variantError } = await supabase
@@ -192,7 +192,7 @@ export async function updateProduct(payload: UpdateProductPayload) {
         size: variant.size.trim(),
         cost_price: variant.cost_price,
         selling_price: variant.selling_price,
-        is_active: variant.is_active,
+        is_active: payload.is_active && variant.is_active,
       })
       .eq("id", variant.id!)
       .select("id");
@@ -222,7 +222,7 @@ export async function updateProduct(payload: UpdateProductPayload) {
           size: variant.size.trim(),
           cost_price: variant.cost_price,
           selling_price: variant.selling_price,
-          is_active: variant.is_active,
+          is_active: payload.is_active && variant.is_active,
         })),
       );
 
@@ -243,6 +243,15 @@ export async function deactivateProduct(id: string) {
 
   if (error || !data || data.length === 0) {
     throw new Error(error?.message || "Failed to deactivate product.");
+  }
+
+  const { error: variantsError } = await supabase
+    .from("product_variants")
+    .update({ is_active: false })
+    .eq("product_id", id);
+
+  if (variantsError) {
+    throw new Error(variantsError.message);
   }
 }
 

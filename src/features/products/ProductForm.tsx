@@ -91,10 +91,13 @@ function ProductForm({ product, onSuccess }: ProductFormProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const isPending = isCreating || isUpdating;
-  const selectedCategoryId = categoryId || (categories[0]?.id ?? "");
+  const availableCategories = categories.filter(
+    (cat) => cat.is_active || cat.id === product?.category_id,
+  );
+  const selectedCategoryId = categoryId || (availableCategories[0]?.id ?? "");
 
   const categoryLabels: Record<string, string> = Object.fromEntries(
-    categories.map((cat) => [cat.id, cat.name]),
+    availableCategories.map((cat) => [cat.id, cat.name]),
   );
 
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
@@ -287,7 +290,7 @@ function ProductForm({ product, onSuccess }: ProductFormProps) {
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {categories.map((cat) => (
+              {availableCategories.map((cat) => (
                 <SelectItem key={cat.id} value={cat.id}>
                   {cat.name}
                 </SelectItem>
