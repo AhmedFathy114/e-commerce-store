@@ -77,8 +77,13 @@ Status badges always combine a colored dot and clear text label:
 - **Add/Edit Modal**: Name, Phone, Email, Address, Status, Notes.
 - **Details Modal**: Contact info, confirmed spending total, Notes, and customer sales order history table.
 
-### 6.6 Remaining Pages (Planned)
-- **Suppliers**: Supplier list (name, company, phone, email, status) + Add/Edit/Deactivate modals.
+### 6.6 Suppliers (Implemented)
+- **Header**: `+ Add supplier` primary button.
+- **Table (`All suppliers`)**: Name, Company, Phone, Email, Address, Status (`Active` / `Inactive`), Actions (3-dots menu: View, Edit, Delete/Mark as Inactive when linked to purchases).
+- **Add/Edit Modal**: Name, Company, Phone, Email, Address, Status, Notes.
+- **Details Modal**: Contact info, received purchases total, Notes, and purchase history table (`max-h-56` + `Pagination` hidden when `totalPages <= 1`).
+
+### 6.7 Remaining Pages (Planned)
 - **Purchases**: Purchase list (`draft` / `received` / `cancelled`) + Create/Receive modals.
 - **Overview**: KPI cards, charts, recent orders, and low-stock alerts below `DashboardHeader`.
 - **Reports & Settings**: Deferred until core operational modules are complete.

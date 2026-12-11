@@ -62,6 +62,8 @@ src/
       query/
     purchases/
     suppliers/
+      table/
+      query/
     reports/
     settings/
   hooks/
@@ -80,6 +82,7 @@ src/
     inventory/
     salesOrders/
     customers/
+    suppliers/
   types/
     auth.ts
     navigation.ts
@@ -88,6 +91,7 @@ src/
     inventory.ts
     salesOrders.ts
     customers.ts
+    suppliers.ts
 ```
 
 ### Architecture Conventions
@@ -130,9 +134,9 @@ src/
 - **Inventory**: Live KPI cards (`Stock on hand`, `Inventory value`, `Low stock`, `Out of stock`), `Adjust stock` modal (via `stock_movements`), `Movement history` modal (with pagination & `By` user column), and `Stock levels` table with URL filters/sort/pagination.
 - **Sales Orders**: Create order modal (`calculate_sales_order_totals` RPC), order details modal (`confirm_sales_order` RPC, cancel pending order, Print/Save PDF), and `All orders` table with search, status, date range (`From`/`To`), sort, and pagination.
 - **Customers**: Full CRUD (`Add`/`Edit`/`View`/`Delete` or `Mark as Inactive` when linked to sales orders), customer details modal with order history and confirmed spending, URL search/sort/pagination.
+- **Suppliers**: Full CRUD (`Add`/`Edit`/`View`/`Delete` or `Mark as Inactive` when linked to purchases), supplier details modal with purchase history and received purchases total, URL search/sort/pagination.
 
 ### Remaining
-- **Suppliers**: Supplier CRUD table and modals.
 - **Purchases**: Purchase creation, item lines, `draft` → `received` workflow, and details modal.
 - **Dashboard Overview**: Summary KPIs, charts, recent orders, and low-stock alerts under `DashboardHeader`.
 - **Reports & Settings**: Planned later phase.
