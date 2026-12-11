@@ -83,7 +83,13 @@ Status badges always combine a colored dot and clear text label:
 - **Add/Edit Modal**: Name, Company, Phone, Email, Address, Status, Notes.
 - **Details Modal**: Contact info, received purchases total, Notes, and purchase history table (`max-h-56` + `Pagination` hidden when `totalPages <= 1`).
 
-### 6.7 Remaining Pages (Planned)
-- **Purchases**: Purchase list (`draft` / `received` / `cancelled`) + Create/Receive modals.
+### 6.7 Purchases (Implemented)
+- **Header**: `+ New purchase` primary button.
+- **Filters**: Search (`purchase_number` / supplier), Status (`All`, `Draft`, `Received`, `Cancelled`), `From` date, `To` date.
+- **Table (`Purchase orders`)**: Purchase ID (`#PO-...`), Supplier, Date, Items count, Total, Status (`Draft` / `Received` / `Cancelled`), Action (Eye button).
+- **Create Purchase Modal**: Active Supplier select, Date, dynamic Order items (active variants with live stock & auto-filled `cost_price`), Shipping cost, Discount, Notes, live Subtotal/Shipping/Discount/Total summary.
+- **Details Modal**: Supplier, Date, Status badge, items table (`max-h-56` + `Pagination` hidden when `totalPages <= 1`), totals summary, Notes; `Mark as received` & `Cancel purchase` buttons when `draft`, plus `Print / Save PDF` and `Close`.
+
+### 6.8 Remaining Pages (Planned)
 - **Overview**: KPI cards, charts, recent orders, and low-stock alerts below `DashboardHeader`.
 - **Reports & Settings**: Deferred until core operational modules are complete.

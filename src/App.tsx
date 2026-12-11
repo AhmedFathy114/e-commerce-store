@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect } from "react";
+import { Loader2 } from "lucide-react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { Toaster } from "react-hot-toast";
 import "./App.css";
+import ProtectedRoute from "./features/auth/login/ProtectedRoute";
 
 const AppLayout = lazy(() => import("./components/AppLayout"));
 const Dashboard = lazy(() => import("./pages/dashboardPage"));
@@ -58,24 +60,37 @@ function App() {
           },
         }}
       />
-      <Suspense fallback={<div>loading...</div>}></Suspense>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route element={<AppLayout />}>
-          <Route index element={<Navigate to="/dashboard" replace />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/categories" element={<Categories />} />
-          <Route path="/inventory" element={<Inventory />} />
-          <Route path="/sales-orders" element={<SalesOrders />} />
-          <Route path="/purchases" element={<Purchases />} />
-          <Route path="/suppliers" element={<Suppliers />} />
-          <Route path="/customers" element={<Customers />} />
-          <Route path="/reports" element={<Reports />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
+      <Suspense
+        fallback={
+          <div className="flex h-screen w-full items-center justify-center bg-gray-50">
+            <Loader2 className="size-8 animate-spin text-indigo-600" />
+          </div>
+        }
+      >
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route
+            element={
+              <ProtectedRoute>
+                <AppLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/categories" element={<Categories />} />
+            <Route path="/inventory" element={<Inventory />} />
+            <Route path="/sales-orders" element={<SalesOrders />} />
+            <Route path="/purchases" element={<Purchases />} />
+            <Route path="/suppliers" element={<Suppliers />} />
+            <Route path="/customers" element={<Customers />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </Suspense>
     </>
   );
 }

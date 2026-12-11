@@ -61,6 +61,9 @@ src/
       table/
       query/
     purchases/
+      form/
+      table/
+      query/
     suppliers/
       table/
       query/
@@ -83,6 +86,7 @@ src/
     salesOrders/
     customers/
     suppliers/
+    purchases/
   types/
     auth.ts
     navigation.ts
@@ -92,6 +96,7 @@ src/
     salesOrders.ts
     customers.ts
     suppliers.ts
+    purchases.ts
 ```
 
 ### Architecture Conventions
@@ -135,8 +140,8 @@ src/
 - **Sales Orders**: Create order modal (`calculate_sales_order_totals` RPC), order details modal (`confirm_sales_order` RPC, cancel pending order, Print/Save PDF), and `All orders` table with search, status, date range (`From`/`To`), sort, and pagination.
 - **Customers**: Full CRUD (`Add`/`Edit`/`View`/`Delete` or `Mark as Inactive` when linked to sales orders), customer details modal with order history and confirmed spending, URL search/sort/pagination.
 - **Suppliers**: Full CRUD (`Add`/`Edit`/`View`/`Delete` or `Mark as Inactive` when linked to purchases), supplier details modal with purchase history and received purchases total, URL search/sort/pagination.
+- **Purchases**: Create draft purchase modal (supplier, items with auto-filled `cost_price`, `shipping_cost`, `discount`, totals computed automatically by DB triggers), purchase details modal (`Mark as received` triggers `receive_purchase_stock()` to add `IN` stock movements and lock purchase; `Cancel purchase` for drafts; Print/Save PDF), and `Purchase orders` table with search, status, date range (`From`/`To`), sort, and pagination.
 
 ### Remaining
-- **Purchases**: Purchase creation, item lines, `draft` → `received` workflow, and details modal.
 - **Dashboard Overview**: Summary KPIs, charts, recent orders, and low-stock alerts under `DashboardHeader`.
 - **Reports & Settings**: Planned later phase.

@@ -1,12 +1,15 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { loginWithEmail } from "@/services/auth/auth";
 import type { LoginPayload } from "@/types/auth";
 
 export function useLogin() {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: (payload: LoginPayload) => loginWithEmail(payload),
-    onSuccess: () => {
+    onSuccess: (data) => {
+      queryClient.setQueryData(["user"], data.user);
       toast.success("Signed in successfully");
     },
     onError: (error) => {
